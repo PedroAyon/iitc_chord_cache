@@ -1,7 +1,6 @@
 # Chord DHT with per-node caching
 
-A distributed file store in Go built on the Chord DHT (Stoica et al.), with an optional per-node
-[Otter](https://github.com/maypok86/otter) cache, gRPC/Protobuf communication, Docker Compose scaling,
+A distributed file store in Go built on the Chord DHT (Stoica et al.), with an optional per-node cache, gRPC/Protobuf communication, Docker Compose scaling,
 a CLI client and a cache ON/OFF benchmark.
 
 ## Layout
@@ -81,7 +80,7 @@ Flags go before the file name (`get -bypass-cache name`). `-node host:port` (or 
 - **Ring maintenance:** `create`, `join` (find successor, pull keys in `(predecessor, self]` through the
   streaming `TransferKeys` RPC, notify), plus background `stabilize`, `notify`, `fix_fingers`, `check_predecessor`.
 - **Storage:** one file per KeyID under `/var/lib/chord/data` inside each container.
-- **Cache:** each node caches `KeyID -> owner address` in Otter (bounded, TTL default 20 s). A hit skips the
+- **Cache:** each node caches `KeyID -> owner address`. A hit skips the
   O(log N) routing and goes straight to the owner. The owner verifies responsibility; if it is no longer
   responsible (or unreachable) the entry is dropped and the key is re-resolved.
 - **Benchmark:** warm-up (cache bypassed), flush, M lookups with `bypass_cache=true`, flush and reset counters,
@@ -95,7 +94,7 @@ Flags go before the file name (`get -bypass-cache name`). `-node host:port` (or 
 |---|---|---|
 | `LOG_LEVEL` | `WARN` | `DEBUG`, `INFO`, `WARN`, `ERROR` |
 | `LOG_FORMAT` | `json` | `json` or `text` |
-| `CACHE_ENABLED` | `true` | turn the Otter cache on/off for the whole cluster |
+| `CACHE_ENABLED` | `true` | turn the cache on/off for the whole cluster |
 | `CACHE_CAPACITY` | `10000` | max entries per node |
 | `CACHE_TTL` | `20s` | entry lifetime |
 | `BOOTSTRAP_ADDR` | empty | empty creates a ring, otherwise join through this address |
