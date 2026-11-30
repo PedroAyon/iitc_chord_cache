@@ -8,7 +8,11 @@ BENCH_OUT ?= bench.json
 
 CLI = docker compose run --rm chord-cli
 
-.PHONY: proto build up scale seed gen ring bench flush logs results test down clean
+CACHE_KEYS ?= 500
+CACHE_CAPACITIES ?= 25,50,100,250,500
+CACHE_REQUESTS ?= 1000000
+
+.PHONY: proto build up scale seed gen ring bench cache-bench flush logs results test down clean
 
 # Optional: generate Go code locally (the Docker build does this on its own).
 proto:
@@ -42,6 +46,10 @@ flush:
 
 bench:
 	$(CLI) bench -files $(FILES) -requests $(REQUESTS) -concurrency $(CONCURRENCY) -dist $(DIST) -out /work/results/bench.json
+
+# Compare the cache policies in-process (local Go, needs gen/ from make proto).
+cache-bench:
+	go run ./cmd/chord-cli cachebench -keys $(CACHE_KEYS) -capacities $(CACHE_CAPACITIES) -requests $(CACHE_REQUESTS) -out results/cache_bench.json
 
 logs:
 	docker compose logs -f

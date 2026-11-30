@@ -242,7 +242,7 @@ func printComparison(dist string, off, on Summary) {
 	w.Flush()
 }
 
-func save(path string, r Report) error {
+func save(path string, r any) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}

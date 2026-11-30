@@ -71,6 +71,59 @@ chord-cli bench -dist zipf -requests 20000 -concurrency 64
 ```
 Flags go before the file name (`get -bypass-cache name`). `-node host:port` (or `CHORD_NODE`) selects the entry node.
 
+## Cache policy benchmark
+
+Compares the cache implementations (`lru`, `direct-mapped`, `otter`) in a single process, without starting the
+cluster. Every policy replays the same key sequence the way a node uses its cache: look the key up and, on a miss,
+store its owner. Keys are the real KeyIDs of `file-00000.dat`, `file-00001.dat`, ...
+
+### 1. Prepare (once)
+
+The benchmark runs with your local Go toolchain, so it needs the generated protobuf code (see *Prerequisites & Setup*):
+
+```sh
+make proto
+go mod tidy
+```
+
+### 2. Run it
+
+```sh
+make cache-bench
+```
+
+This runs every policy with each capacity, for a uniform and a Zipf (s = 1.1) key distribution, prints a table and
+writes the results to `results/cache_bench.json`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CACHE_KEYS` | `500` | number of distinct keys |
+| `CACHE_CAPACITIES` | `25,50,100,250,500` | comma-separated cache capacities to test |
+| `CACHE_REQUESTS` | `1000000` | lookups per policy, capacity and distribution |
+
+```sh
+make cache-bench CACHE_KEYS=1000 CACHE_CAPACITIES=50,200,800 CACHE_REQUESTS=200000
+```
+
+The same benchmark is available directly through the CLI, which also accepts `-zipf-s`, `-seed` and `-out`:
+
+```sh
+go run ./cmd/chord-cli cachebench -keys 500 -capacities 100,250 -requests 500000 -seed 7 -out results/my_run.json
+```
+
+### 3. Read the results
+
+Each row (and each entry in `results` in the JSON file) contains:
+
+| Field | Meaning |
+|---|---|
+| `distribution` | `uniform` or `zipf` |
+| `capacity` | configured cache capacity |
+| `policy` | cache implementation |
+| `hit_rate_pct` | lookups served from the cache |
+| `avg_size` / `max_size` | entries actually held, sampled every 1000 requests |
+| `ns_per_op` | average time per lookup (plus the insert on a miss), single goroutine |
+
 ## How it works
 
 - **IDs:** NodeID = SHA-1(`IP:Port`), KeyID = SHA-1(filename), 160-bit ring using `math/big`.

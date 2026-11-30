@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -28,6 +29,7 @@ Commands:
   ring                              show the ring in order
   flush                             flush the cache on every node
   bench [flags]                     run the cache ON/OFF benchmark (see bench -h)
+  cachebench [flags]                compare the cache policies locally, no cluster needed (see cachebench -h)
 `
 
 func main() {
@@ -55,6 +57,8 @@ func main() {
 		err = cmdFlush(ctx, *node)
 	case "bench":
 		err = cmdBench(ctx, *node, args[1:])
+	case "cachebench":
+		err = cmdCacheBench(args[1:])
 	default:
 		flag.Usage()
 		os.Exit(2)
@@ -249,6 +253,29 @@ func cmdBench(ctx context.Context, node string, args []string) error {
 		return fmt.Errorf("need -zipf-s > 1, -files >= 1, -concurrency >= 1")
 	}
 	return bench.Run(ctx, cfg)
+}
+
+func cmdCacheBench(args []string) error {
+	fs := flag.NewFlagSet("cachebench", flag.ExitOnError)
+	var cfg bench.CacheConfig
+	fs.IntVar(&cfg.Keys, "keys", 500, "number of distinct keys (file-00000.dat ...)")
+	capacities := fs.String("capacities", "25,50,100,250,500", "comma-separated cache capacities (entries)")
+	fs.IntVar(&cfg.Requests, "requests", 1000000, "lookups per policy and distribution")
+	fs.Float64Var(&cfg.ZipfS, "zipf-s", 1.1, "Zipf exponent (must be > 1)")
+	fs.Int64Var(&cfg.Seed, "seed", 1, "random seed")
+	fs.StringVar(&cfg.Out, "out", "results/cache_bench.json", "results file")
+	fs.Parse(args)
+	for _, s := range strings.Split(*capacities, ",") {
+		c, err := strconv.Atoi(strings.TrimSpace(s))
+		if err != nil || c < 1 {
+			return fmt.Errorf("invalid capacity %q in -capacities", s)
+		}
+		cfg.Capacities = append(cfg.Capacities, c)
+	}
+	if cfg.ZipfS <= 1 || cfg.Keys < 2 || cfg.Requests < 1 {
+		return fmt.Errorf("need -zipf-s > 1, -keys >= 2, -requests >= 1")
+	}
+	return bench.RunCaches(cfg)
 }
 
 func shortPath(path []string) string {

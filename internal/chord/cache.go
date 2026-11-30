@@ -3,6 +3,8 @@ package chord
 import (
 	"fmt"
 	"math/big"
+	"slices"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -32,11 +34,21 @@ var cachePolicies = map[string]CacheStoreFactory{
 	"otter":         NewOtterStore,
 }
 
-// CachePolicy returns the CacheStoreFactory registered under name (lru, direct-mapped or otter).
+// CachePolicyNames returns the registered cache policy names, sorted.
+func CachePolicyNames() []string {
+	names := make([]string, 0, len(cachePolicies))
+	for name := range cachePolicies {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	return names
+}
+
+// CachePolicy returns the CacheStoreFactory registered under name.
 func CachePolicy(name string) (CacheStoreFactory, error) {
 	f, ok := cachePolicies[name]
 	if !ok {
-		return nil, fmt.Errorf("unknown cache policy %q (valid: lru, direct-mapped, otter)", name)
+		return nil, fmt.Errorf("unknown cache policy %q (valid: %s)", name, strings.Join(CachePolicyNames(), ", "))
 	}
 	return f, nil
 }
