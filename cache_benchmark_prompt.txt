@@ -1,0 +1,10 @@
+Add an in-process benchmark in ./internal/bench that compares every cache policy registered for CACHE_POLICY (lru, direct-mapped, otter), without starting the cluster.
+
+Requirements:
+- Every policy replays the same seeded key sequence the way GetFile uses the cache: Get, and Set the owner on a miss. Keys are the real KeyIDs of utils.FileName(i); the TTL is 0.
+- Run it for uniform and Zipf distributions over a list of capacities (default 25,50,100,250,500 for 500 keys).
+- Per run, record hit rate, ns/op, and the cache's actual size (average and max, sampled during the run), because Otter evicts asynchronously and can exceed its capacity. Compare policies at similar actual size, not only at the same configured capacity.
+- Expose it as a `chord-cli cachebench` subcommand plus a `make cache-bench` target with overridable keys, capacities and requests. Print a table and write the results to results/cache_bench.json.
+- Add a short tutorial to README.md: setup, how to run it and the meaning of each field.
+
+Keep the code as simple as possible: reuse existing helpers, add no new dependencies, and avoid unnecessary comments.
