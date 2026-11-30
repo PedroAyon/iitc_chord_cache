@@ -18,7 +18,11 @@ import (
 
 func main() {
 	log := logging.New()
-	cfg := loadConfig()
+	cfg, err := loadConfig()
+	if err != nil {
+		log.Error("invalid config", "err", err)
+		os.Exit(1)
+	}
 	bootstrap := os.Getenv("BOOTSTRAP_ADDR")
 
 	node, err := chord.NewNode(cfg, log)
@@ -74,18 +78,24 @@ func joinWithRetry(ctx context.Context, node *chord.Node, bootstrap string, log 
 	return err
 }
 
-func loadConfig() chord.Config {
+func loadConfig() (chord.Config, error) {
+	policy := getenv("CACHE_POLICY", "lru")
+	cacheStore, err := chord.CachePolicy(policy)
+	if err != nil {
+		return chord.Config{}, err
+	}
 	return chord.Config{
 		Addr:                     advertiseAddr(getenv("PORT", "7000")),
 		DataDir:                  getenv("DATA_DIR", "/var/lib/chord/data"),
 		CacheEnabled:             getenv("CACHE_ENABLED", "true") == "true",
 		CacheCapacity:            getenvInt("CACHE_CAPACITY", 10000),
 		CacheTTL:                 getenvDuration("CACHE_TTL", 0*time.Second),
+		CacheStore:               cacheStore,
 		RPCTimeout:               getenvDuration("RPC_TIMEOUT", 3*time.Second),
 		StabilizeInterval:        getenvDuration("STABILIZE_INTERVAL", 200*time.Millisecond),
 		FixFingersInterval:       getenvDuration("FIX_FINGERS_INTERVAL", 50*time.Millisecond),
 		CheckPredecessorInterval: getenvDuration("CHECK_PREDECESSOR_INTERVAL", time.Second),
-	}
+	}, nil
 }
 
 func advertiseAddr(port string) string {

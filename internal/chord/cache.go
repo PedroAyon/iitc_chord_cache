@@ -1,6 +1,7 @@
 package chord
 
 import (
+	"fmt"
 	"math/big"
 	"sync/atomic"
 	"time"
@@ -23,7 +24,22 @@ type CacheStore interface {
 type CacheStoreFactory func(capacity int, ttl time.Duration) (CacheStore, error)
 
 // DefaultCacheStore is used when Config.CacheStore is nil.
-var DefaultCacheStore CacheStoreFactory = NewOtterStore
+var DefaultCacheStore CacheStoreFactory = NewLRUStore
+
+var cachePolicies = map[string]CacheStoreFactory{
+	"lru":           NewLRUStore,
+	"direct-mapped": NewDirectMappedStore,
+	"otter":         NewOtterStore,
+}
+
+// CachePolicy returns the CacheStoreFactory registered under name (lru, direct-mapped or otter).
+func CachePolicy(name string) (CacheStoreFactory, error) {
+	f, ok := cachePolicies[name]
+	if !ok {
+		return nil, fmt.Errorf("unknown cache policy %q (valid: lru, direct-mapped, otter)", name)
+	}
+	return f, nil
+}
 
 // Cache maps a KeyID to the address of the node that was responsible for it.
 type Cache struct {

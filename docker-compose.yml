@@ -2,6 +2,7 @@ x-node-env: &node-env
   LOG_LEVEL: ${LOG_LEVEL:-WARN}
   LOG_FORMAT: ${LOG_FORMAT:-json}
   CACHE_ENABLED: ${CACHE_ENABLED:-true}
+  CACHE_POLICY: ${CACHE_POLICY:-lru}
   CACHE_CAPACITY: ${CACHE_CAPACITY:-10000}
   CACHE_TTL: ${CACHE_TTL:-0s}
   # Simulate LAN Cluster

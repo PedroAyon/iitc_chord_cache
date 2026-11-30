@@ -95,8 +95,9 @@ Flags go before the file name (`get -bypass-cache name`). `-node host:port` (or 
 | `LOG_LEVEL` | `WARN` | `DEBUG`, `INFO`, `WARN`, `ERROR` |
 | `LOG_FORMAT` | `json` | `json` or `text` |
 | `CACHE_ENABLED` | `true` | turn the cache on/off for the whole cluster |
+| `CACHE_POLICY` | `lru` | cache implementation: `lru` (hash map + doubly linked list), `direct-mapped` (slot = KeyID mod capacity) or `otter` |
 | `CACHE_CAPACITY` | `10000` | max entries per node |
-| `CACHE_TTL` | `20s` | entry lifetime; `0` disables expiry (entries live until evicted by capacity or invalidated) |
+| `CACHE_TTL` | `0s` | entry lifetime; `0` disables expiry (entries live until evicted by capacity or invalidated) |
 | `BOOTSTRAP_ADDR` | empty | empty creates a ring, otherwise join through this address |
 | `ADVERTISE_ADDR` | auto | `ip:port` used for the NodeID (default: container IP + `PORT`) |
 | `PORT` | `7000` | gRPC port |
