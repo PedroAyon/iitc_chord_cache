@@ -16,7 +16,7 @@ import (
 
 	pb "chord/gen/chordpb"
 	"chord/internal/client"
-	"chord/internal/workload"
+	"chord/internal/utils"
 )
 
 type Config struct {
@@ -170,7 +170,7 @@ func doRequest(ctx context.Context, cs *client.Conns, i, file int, entry string,
 		return s
 	}
 	t0 := time.Now()
-	resp, err := cl.GetFile(ctx, &pb.GetFileRequest{Name: workload.FileName(file), BypassCache: bypass})
+	resp, err := cl.GetFile(ctx, &pb.GetFileRequest{Name: utils.FileName(file), BypassCache: bypass})
 	s.LatencyUs = time.Since(t0).Microseconds()
 	if err != nil || !resp.Found {
 		return s

@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"chord/internal/workload"
+	"chord/internal/utils"
 )
 
 func main() {
@@ -32,7 +32,7 @@ func main() {
 	for i := 0; i < *count; i++ {
 		buf := make([]byte, *minSize+r.Intn(*maxSize-*minSize+1))
 		r.Read(buf)
-		if err := os.WriteFile(filepath.Join(*out, workload.FileName(i)), buf, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(*out, utils.FileName(i)), buf, 0o644); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
