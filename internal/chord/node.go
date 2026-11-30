@@ -30,7 +30,8 @@ type Config struct {
 	DataDir                  string
 	CacheEnabled             bool
 	CacheCapacity            int
-	CacheTTL                 time.Duration
+	CacheTTL                 time.Duration     // <= 0 means entries never expire
+	CacheStore               CacheStoreFactory // nil uses DefaultCacheStore
 	RPCTimeout               time.Duration
 	StabilizeInterval        time.Duration
 	FixFingersInterval       time.Duration
@@ -58,7 +59,7 @@ func NewNode(cfg Config, log *slog.Logger) (*Node, error) {
 	if err != nil {
 		return nil, err
 	}
-	cache, err := NewCache(cfg.CacheEnabled, cfg.CacheCapacity, cfg.CacheTTL)
+	cache, err := NewCache(cfg.CacheEnabled, cfg.CacheCapacity, cfg.CacheTTL, cfg.CacheStore)
 	if err != nil {
 		return nil, err
 	}

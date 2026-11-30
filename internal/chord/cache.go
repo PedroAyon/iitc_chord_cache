@@ -4,23 +4,45 @@ import (
 	"math/big"
 	"sync/atomic"
 	"time"
-
-	"github.com/maypok86/otter"
 )
+
+// CacheStore is the backend behind Cache. Keys are the 160-bit KeyID as a string,
+// values are owner addresses. Implementations must be safe for concurrent use and
+// are responsible for their own capacity bound and entry expiry.
+type CacheStore interface {
+	Get(key string) (string, bool)
+	Set(key, value string)
+	Delete(key string)
+	Size() int
+	Clear()
+	Close()
+}
+
+// CacheStoreFactory builds a CacheStore with the given capacity and entry TTL.
+// A ttl <= 0 passed to a CacheStoreFactory means entries do not expire.
+type CacheStoreFactory func(capacity int, ttl time.Duration) (CacheStore, error)
+
+// DefaultCacheStore is used when Config.CacheStore is nil.
+var DefaultCacheStore CacheStoreFactory = NewOtterStore
 
 // Cache maps a KeyID to the address of the node that was responsible for it.
 type Cache struct {
 	enabled      bool
-	store        otter.Cache[string, string]
+	store        CacheStore
 	hits, misses atomic.Int64
 }
 
-func NewCache(enabled bool, capacity int, ttl time.Duration) (*Cache, error) {
+// NewCache returns a cache backed by a store from factory (DefaultCacheStore if nil).
+// When disabled, no store is built and every method is a no-op.
+func NewCache(enabled bool, capacity int, ttl time.Duration, factory CacheStoreFactory) (*Cache, error) {
 	c := &Cache{enabled: enabled}
 	if !enabled {
 		return c, nil
 	}
-	store, err := otter.MustBuilder[string, string](capacity).WithTTL(ttl).Build()
+	if factory == nil {
+		factory = DefaultCacheStore
+	}
+	store, err := factory(capacity, ttl)
 	if err != nil {
 		return nil, err
 	}
@@ -31,15 +53,22 @@ func NewCache(enabled bool, capacity int, ttl time.Duration) (*Cache, error) {
 func (c *Cache) Enabled() bool { return c.enabled }
 
 func (c *Cache) Get(key *big.Int) (string, bool) {
+	if !c.enabled {
+		return "", false
+	}
 	return c.store.Get(string(IDBytes(key)))
 }
 
 func (c *Cache) Set(key *big.Int, ownerAddr string) {
-	c.store.Set(string(IDBytes(key)), ownerAddr)
+	if c.enabled {
+		c.store.Set(string(IDBytes(key)), ownerAddr)
+	}
 }
 
 func (c *Cache) Delete(key *big.Int) {
-	c.store.Delete(string(IDBytes(key)))
+	if c.enabled {
+		c.store.Delete(string(IDBytes(key)))
+	}
 }
 
 func (c *Cache) Size() int {

@@ -80,7 +80,7 @@ func loadConfig() chord.Config {
 		DataDir:                  getenv("DATA_DIR", "/var/lib/chord/data"),
 		CacheEnabled:             getenv("CACHE_ENABLED", "true") == "true",
 		CacheCapacity:            getenvInt("CACHE_CAPACITY", 10000),
-		CacheTTL:                 getenvDuration("CACHE_TTL", 20*time.Second),
+		CacheTTL:                 getenvDuration("CACHE_TTL", 0*time.Second),
 		RPCTimeout:               getenvDuration("RPC_TIMEOUT", 3*time.Second),
 		StabilizeInterval:        getenvDuration("STABILIZE_INTERVAL", 200*time.Millisecond),
 		FixFingersInterval:       getenvDuration("FIX_FINGERS_INTERVAL", 50*time.Millisecond),

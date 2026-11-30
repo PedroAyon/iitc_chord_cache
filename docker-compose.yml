@@ -3,7 +3,7 @@ x-node-env: &node-env
   LOG_FORMAT: ${LOG_FORMAT:-json}
   CACHE_ENABLED: ${CACHE_ENABLED:-true}
   CACHE_CAPACITY: ${CACHE_CAPACITY:-10000}
-  CACHE_TTL: ${CACHE_TTL:-20s}
+  CACHE_TTL: ${CACHE_TTL:-0s}
   # Simulate LAN Cluster
   NET_DELAY: ${NET_DELAY:-0.25ms}
   NET_JITTER: ${NET_JITTER:-0.05ms}
